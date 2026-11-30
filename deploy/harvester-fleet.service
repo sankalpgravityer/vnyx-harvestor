@@ -1,0 +1,21 @@
+[Unit]
+Description=Product harvester fleet (every Stock source, all day, toward fleet.target_per_day)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__APP_DIR__
+EnvironmentFile=-/etc/harvester.env
+ExecStart=__APP_DIR__/.venv/bin/python __APP_DIR__/harvester.py fleet
+Restart=always
+RestartSec=60
+Nice=10
+# ~90 light HTTP threads + fleet.browser_slots Chromes (~500 MB each)
+MemoryMax=4000M
+# kill leftover Chrome / Xvfb processes on stop or crash
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

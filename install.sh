@@ -32,6 +32,8 @@ mkdir -p data && chown -R "$RUN_USER" data .venv 2>/dev/null || true
 echo "==> systemd timer"
 sed "s#__APP_DIR__#$APP_DIR#g; s#__USER__#$RUN_USER#g" deploy/harvester.service | sudo tee /etc/systemd/system/harvester.service >/dev/null
 sudo cp deploy/harvester.timer /etc/systemd/system/harvester.timer
+# the fleet: every Stock source + found Shopify stores, all day (start it with: systemctl enable --now harvester-fleet)
+sed "s#__APP_DIR__#$APP_DIR#g; s#__USER__#$RUN_USER#g" deploy/harvester-fleet.service | sudo tee /etc/systemd/system/harvester-fleet.service >/dev/null
 sudo systemctl daemon-reload
 
 cat <<MSG

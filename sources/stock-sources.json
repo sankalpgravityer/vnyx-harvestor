@@ -1,0 +1,1955 @@
+{
+    "snapshotAt": "2026-11-30T05:50:40Z",
+    "items": [
+        {
+            "key": "2dehands",
+            "name": "2dehands",
+            "operator": "2dehands",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "boas_shopify",
+            "name": "BOAS Shopify transactions",
+            "operator": "BOAS (internal)",
+            "kind": "internal",
+            "accessMethod": "api",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "brand_feed",
+            "name": "Brand partner product feeds",
+            "operator": "Various brands",
+            "kind": "brand_feed",
+            "accessMethod": "feed",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "decathlon_gb",
+            "name": "Decathlon GB",
+            "operator": "Decathlon",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "approved"
+            }
+        },
+        {
+            "key": "depop",
+            "name": "Depop",
+            "operator": "Depop",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "ebay",
+            "name": "eBay",
+            "operator": "eBay",
+            "kind": "marketplace",
+            "accessMethod": "api",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "etsy",
+            "name": "Etsy",
+            "operator": "Etsy",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "grailed",
+            "name": "Grailed",
+            "operator": "Grailed",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "kleinanzeigen",
+            "name": "Kleinanzeigen",
+            "operator": "Kleinanzeigen",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "klekt",
+            "name": "Klekt sold outcomes",
+            "operator": "Klekt",
+            "kind": "marketplace",
+            "accessMethod": "export",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "approved"
+            }
+        },
+        {
+            "key": "listing:sellpy-sellpy-nl",
+            "name": "Sellpy (sellpy.nl) listings",
+            "operator": "Sellpy (sellpy.nl)",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "listing:zalando-pre-owned",
+            "name": "Zalando Pre-owned listings",
+            "operator": "Zalando Pre-owned",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "local:vnyx-source",
+            "name": "VNYX approved catalog export",
+            "operator": "VNYX",
+            "kind": "internal",
+            "accessMethod": "export",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "marktplaats",
+            "name": "Marktplaats",
+            "operator": "Marktplaats",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "mercari",
+            "name": "Mercari",
+            "operator": "Mercari",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "pangaia",
+            "name": "Pangaia",
+            "operator": "Pangaia",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "poshmark",
+            "name": "Poshmark",
+            "operator": "Poshmark",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "sellpy",
+            "name": "Sellpy",
+            "operator": "Sellpy",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:aboutyou.nl",
+            "name": "Aboutyou NL",
+            "operator": "Aboutyou NL",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:adidas.de",
+            "name": "Adidas",
+            "operator": "Adidas",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:all4running.nl",
+            "name": "All4running",
+            "operator": "All4running",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:alltricks.fr",
+            "name": "Alltricks",
+            "operator": "Alltricks",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "FR"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:answear.com",
+            "name": "Answear",
+            "operator": "Answear",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "PL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:arcteryx.com",
+            "name": "Arc\u2019teryx",
+            "operator": "Arc\u2019teryx",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:arket.com",
+            "name": "ARKET",
+            "operator": "ARKET",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:armedangels.com",
+            "name": "Armedangels",
+            "operator": "Armedangels",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:asics.com",
+            "name": "ASICS",
+            "operator": "ASICS",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:asos.com",
+            "name": "ASOS",
+            "operator": "ASOS",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:asphaltgold.com",
+            "name": "Asphaltgold",
+            "operator": "Asphaltgold",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:barbour.com",
+            "name": "Barbour",
+            "operator": "Barbour",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:bergfreunde.de",
+            "name": "Bergfreunde",
+            "operator": "Bergfreunde",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:berghaus.com",
+            "name": "Berghaus",
+            "operator": "Berghaus",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:bergzeit.de",
+            "name": "Bergzeit",
+            "operator": "Bergzeit",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:bever.nl",
+            "name": "Bever",
+            "operator": "Bever",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:birkenstock.com",
+            "name": "Birkenstock",
+            "operator": "Birkenstock",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:bonprix.de",
+            "name": "Bonprix DE",
+            "operator": "Bonprix DE",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:breuninger.com",
+            "name": "Breuninger",
+            "operator": "Breuninger",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:brooksrunning.com",
+            "name": "Brooks Running",
+            "operator": "Brooks Running",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:bstn.com",
+            "name": "BSTN",
+            "operator": "BSTN",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:calvinklein.co.uk",
+            "name": "Calvin Klein",
+            "operator": "Calvin Klein",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:camper.com",
+            "name": "Camper",
+            "operator": "Camper",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:careofcarl.com",
+            "name": "Care of Carl",
+            "operator": "Care of Carl",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "SE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:carhartt-wip.com",
+            "name": "Carhartt WIP",
+            "operator": "Carhartt WIP",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:clarks.com",
+            "name": "Clarks",
+            "operator": "Clarks",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:colourfulrebel.com",
+            "name": "Colourfulrebel",
+            "operator": "Colourfulrebel",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:columbiasportswear.co.uk",
+            "name": "Columbia Sportswear",
+            "operator": "Columbia Sportswear",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:converse.com",
+            "name": "Converse",
+            "operator": "Converse",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:cos.com",
+            "name": "COS",
+            "operator": "COS",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:cotswoldoutdoor.com",
+            "name": "Cotswold Outdoor",
+            "operator": "Cotswold Outdoor",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:crocs.eu",
+            "name": "Crocs",
+            "operator": "Crocs",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:de.afew-store.com",
+            "name": "De afew store",
+            "operator": "De afew store",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:debijenkorf.nl",
+            "name": "de Bijenkorf",
+            "operator": "de Bijenkorf",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:deporvillage.com",
+            "name": "Deporvillage",
+            "operator": "Deporvillage",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "ES"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:deuter.com",
+            "name": "Deuter",
+            "operator": "Deuter",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:diesel.com",
+            "name": "Diesel",
+            "operator": "Diesel",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:dilling.de",
+            "name": "Dilling",
+            "operator": "Dilling",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:drmartens.com",
+            "name": "Dr. Martens",
+            "operator": "Dr. Martens",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ecco.com",
+            "name": "ECCO",
+            "operator": "ECCO",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ekosport.fr",
+            "name": "Ekosport",
+            "operator": "Ekosport",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "FR"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ellis-brigham.com",
+            "name": "Ellis Brigham",
+            "operator": "Ellis Brigham",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:endclothing.com",
+            "name": "END.",
+            "operator": "END.",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:en.heimplanet.com",
+            "name": "Heimplanet",
+            "operator": "Heimplanet",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:eu.patagonia.com",
+            "name": "Patagonia",
+            "operator": "Patagonia",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:filippa-k.com",
+            "name": "Filippa k",
+            "operator": "Filippa k",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "SE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:finisterre.com",
+            "name": "Finisterre",
+            "operator": "Finisterre",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:fjallraven.com",
+            "name": "Fj\u00e4llr\u00e4ven",
+            "operator": "Fj\u00e4llr\u00e4ven",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:footlocker.eu",
+            "name": "Foot Locker",
+            "operator": "Foot Locker",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:footshop.eu",
+            "name": "Footshop",
+            "operator": "Footshop",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ganni.com",
+            "name": "GANNI",
+            "operator": "GANNI",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:globetrotter.de",
+            "name": "Globetrotter",
+            "operator": "Globetrotter",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:gooutdoors.co.uk",
+            "name": "GO Outdoors",
+            "operator": "GO Outdoors",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:g-star.com",
+            "name": "G-Star",
+            "operator": "G-Star",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hanwag.com",
+            "name": "Hanwag",
+            "operator": "Hanwag",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hardloop.fr",
+            "name": "Hardloop",
+            "operator": "Hardloop",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "FR"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hellyhansen.com",
+            "name": "Helly Hansen",
+            "operator": "Helly Hansen",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hhv.de",
+            "name": "HHV",
+            "operator": "HHV",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hoka.com",
+            "name": "HOKA",
+            "operator": "HOKA",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hugoboss.com",
+            "name": "HUGO BOSS",
+            "operator": "HUGO BOSS",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:hunkemoller.nl",
+            "name": "Hunkemoller NL",
+            "operator": "Hunkemoller NL",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:i-run.fr",
+            "name": "i-Run",
+            "operator": "i-Run",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "FR"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:jack-wolfskin.com",
+            "name": "Jack Wolfskin",
+            "operator": "Jack Wolfskin",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:jdsports.co.uk",
+            "name": "JD Sports",
+            "operator": "JD Sports",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:johnlewis.com",
+            "name": "John Lewis",
+            "operator": "John Lewis",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:lacoste.com",
+            "name": "Lacoste",
+            "operator": "Lacoste",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:laredoute.fr",
+            "name": "La Redoute",
+            "operator": "La Redoute",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "FR"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:levi.com",
+            "name": "Levi\u2019s",
+            "operator": "Levi\u2019s",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:maier-sports.com",
+            "name": "Maier Sports",
+            "operator": "Maier Sports",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:mammut.com",
+            "name": "Mammut",
+            "operator": "Mammut",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:marksandspencer.com",
+            "name": "Marks & Spencer",
+            "operator": "Marks & Spencer",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:meindl.de",
+            "name": "Meindl",
+            "operator": "Meindl",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:merrell.com",
+            "name": "Merrell",
+            "operator": "Merrell",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:miinto.nl",
+            "name": "Miinto NL",
+            "operator": "Miinto NL",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:momoxfashion.com",
+            "name": "Momox Fashion",
+            "operator": "Momox Fashion",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:mytheresa.com",
+            "name": "Mytheresa",
+            "operator": "Mytheresa",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:nakedcph.com",
+            "name": "Naked Copenhagen",
+            "operator": "Naked Copenhagen",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DK"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:newbalance.co.uk",
+            "name": "New Balance",
+            "operator": "New Balance",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:next.co.uk",
+            "name": "Next",
+            "operator": "Next",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:nike.com",
+            "name": "Nike",
+            "operator": "Nike",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:nudiejeans.com",
+            "name": "Nudiejeans",
+            "operator": "Nudiejeans",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:on.com",
+            "name": "On",
+            "operator": "On",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ortovox.com",
+            "name": "ORTOVOX",
+            "operator": "ORTOVOX",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:osprey.com",
+            "name": "Osprey",
+            "operator": "Osprey",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:otto.de",
+            "name": "Otto DE",
+            "operator": "Otto DE",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:overkillshop.com",
+            "name": "Overkillshop",
+            "operator": "Overkillshop",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:passenger-clothing.com",
+            "name": "Passenger",
+            "operator": "Passenger",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:puma.com",
+            "name": "PUMA",
+            "operator": "PUMA",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:rab.equipment",
+            "name": "Rab",
+            "operator": "Rab",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ralphlauren.co.uk",
+            "name": "Ralph Lauren",
+            "operator": "Ralph Lauren",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:reebok.eu",
+            "name": "Reebok",
+            "operator": "Reebok",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:salomon.com",
+            "name": "Salomon",
+            "operator": "Salomon",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:sarenza.com",
+            "name": "Sarenza",
+            "operator": "Sarenza",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:saucony.com",
+            "name": "Saucony",
+            "operator": "Saucony",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:schuh.co.uk",
+            "name": "Schuh",
+            "operator": "Schuh",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:scotchandsoda.com",
+            "name": "Scotchandsoda",
+            "operator": "Scotchandsoda",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:selected.com",
+            "name": "Selected",
+            "operator": "Selected",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DK"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:shop.mango.com",
+            "name": "Mango",
+            "operator": "Mango",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:sivasdescalzo.com",
+            "name": "SVD",
+            "operator": "SVD",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "ES"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:skatepro.dk",
+            "name": "SkatePro",
+            "operator": "SkatePro",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DK"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:skechers.co.uk",
+            "name": "Skechers",
+            "operator": "Skechers",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:sneakersnstuff.com",
+            "name": "Sneakersnstuff",
+            "operator": "Sneakersnstuff",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "SE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:snipes.com",
+            "name": "Snipes",
+            "operator": "Snipes",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:spartoo.com",
+            "name": "Spartoo",
+            "operator": "Spartoo",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "FR"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:sport-conrad.com",
+            "name": "Sport Conrad",
+            "operator": "Sport Conrad",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:sportscheck.com",
+            "name": "Sportscheck",
+            "operator": "Sportscheck",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:sportsdirect.com",
+            "name": "Sports Direct",
+            "operator": "Sports Direct",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:suitsupply.com",
+            "name": "Suitsupply",
+            "operator": "Suitsupply",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:thenorthface.com",
+            "name": "The North Face",
+            "operator": "The North Face",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:timberland.com",
+            "name": "Timberland",
+            "operator": "Timberland",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:tiso.com",
+            "name": "Tiso",
+            "operator": "Tiso",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "GB"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:titus.de",
+            "name": "Titus DE",
+            "operator": "Titus DE",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:tommy.com",
+            "name": "Tommy Hilfiger",
+            "operator": "Tommy Hilfiger",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:tradeinn.com",
+            "name": "Tradeinn",
+            "operator": "Tradeinn",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "ES"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:ugg.com",
+            "name": "UGG",
+            "operator": "UGG",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:underarmour.co.uk",
+            "name": "Under Armour",
+            "operator": "Under Armour",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:uniqlo.com",
+            "name": "Uniqlo",
+            "operator": "Uniqlo",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:vaude.com",
+            "name": "VAUDE",
+            "operator": "VAUDE",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "DE"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:veja-store.com",
+            "name": "Veja store",
+            "operator": "Veja store",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:wehkamp.nl",
+            "name": "Wehkamp",
+            "operator": "Wehkamp",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:www2.hm.com",
+            "name": "H&M",
+            "operator": "H&M",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "site:zara.com",
+            "name": "Zara",
+            "operator": "Zara",
+            "kind": "brand_feed",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": false,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "stockx",
+            "name": "StockX",
+            "operator": "StockX",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "subito",
+            "name": "Subito",
+            "operator": "Subito",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "therealreal",
+            "name": "The RealReal",
+            "operator": "The RealReal",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "upload:product-upload",
+            "name": "Product upload (CSV)",
+            "operator": "Product upload (CSV)",
+            "kind": "internal",
+            "accessMethod": "manual",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "vestiaire",
+            "name": "Vestiaire Collective",
+            "operator": "Vestiaire Collective",
+            "kind": "marketplace",
+            "accessMethod": "api",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "vinted",
+            "name": "Vinted",
+            "operator": "Vinted",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "vnyx",
+            "name": "VNYX",
+            "operator": "VNYX",
+            "kind": "internal",
+            "accessMethod": "export",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "wallapop",
+            "name": "Wallapop",
+            "operator": "Wallapop",
+            "kind": "marketplace",
+            "accessMethod": "crawl",
+            "markets": [
+                "EU"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "not_reviewed"
+            }
+        },
+        {
+            "key": "zalando_nl",
+            "name": "Zalando",
+            "operator": "Zalando SE",
+            "kind": "retailer_feed",
+            "accessMethod": "crawl",
+            "markets": [
+                "NL"
+            ],
+            "enabled": true,
+            "gates": {
+                "collection": "approved"
+            }
+        }
+    ]
+}

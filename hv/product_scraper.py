@@ -528,6 +528,22 @@ def pick_main_product(products: list, url: str = "", title: str = ""):
     return products[0]
 
 
+def page_is_about(products: list, url: str = "", title: str = "") -> bool:
+    """Is one of the JSON-LD products the page's own (by url/@id, or by the heading's name)? False on a
+    listing page, whose JSON-LD describes the products it lists."""
+    path = urlparse(url or "").path.rstrip("/")
+    t = (title or "").strip().lower()
+    for p in products or []:
+        for k in ("url", "@id"):
+            v = p.get(k)
+            if isinstance(v, str) and path and urlparse(v).path.rstrip("/") == path:
+                return True
+        n = str(p.get("name") or "").strip().lower()
+        if t and n and (n in t or t in n):
+            return True
+    return False
+
+
 def same_product(main: dict, other: dict) -> bool:
     """Another JSON-LD product node that is a variant of the main one (ProductGroup), not a recommendation."""
     if other is main:
@@ -567,12 +583,38 @@ def parse_jsonld(raw_list):
     return products, crumbs, objs
 
 
+def _offer_price(o: dict):
+    """An Offer's price, also when it sits in priceSpecification (UnitPriceSpecification / list)."""
+    if o.get("price") not in (None, ""):
+        return o["price"]
+    for ps_ in as_list(o.get("priceSpecification")):
+        if isinstance(ps_, dict) and ps_.get("price") not in (None, ""):
+            return ps_["price"]
+    return o.get("lowPrice")
+
+
+def _offer_currency(o: dict):
+    for ps_ in as_list(o.get("priceSpecification")):
+        if isinstance(ps_, dict) and ps_.get("priceCurrency"):
+            return ps_["priceCurrency"]
+    return None
+
+
 def jsonld_to_record(p: dict) -> dict:
     offers = p.get("offers") or {}
     if isinstance(offers, list):
-        offers = offers[0] if offers else {}
+        # the first offer that has a price (a sold-out size is often listed first without one)
+        offers = next((o for o in offers if isinstance(o, dict) and _offer_price(o) is not None),
+                      offers[0] if offers else {})
     if isinstance(offers, dict) and offers.get("@type") == "AggregateOffer":
-        offers = {**offers, "price": offers.get("lowPrice") or offers.get("price")}
+        inner = [o for o in as_list(offers.get("offers")) if isinstance(o, dict)]
+        offers = {**offers, "price": first(offers.get("lowPrice"), offers.get("price"),
+                                           *[_offer_price(o) for o in inner]),
+                  "priceCurrency": offers.get("priceCurrency") or next(
+                      (o.get("priceCurrency") for o in inner if o.get("priceCurrency")), None)}
+    elif isinstance(offers, dict) and offers.get("price") in (None, ""):
+        offers = {**offers, "price": _offer_price(offers),
+                  "priceCurrency": offers.get("priceCurrency") or _offer_currency(offers)}
     brand = p.get("brand")
     if isinstance(brand, dict):
         brand = brand.get("name")

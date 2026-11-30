@@ -1,0 +1,205 @@
+{
+    "snapshotAt": "2026-11-30T06:19:40Z",
+    "items": [
+        {
+            "domain": "2dehands.be",
+            "homeUrl": "https://www.2dehands.be/",
+            "enabled": true
+        },
+        {
+            "domain": "aboutyou.nl",
+            "homeUrl": "https://www.aboutyou.nl/",
+            "enabled": false
+        },
+        {
+            "domain": "answear.com",
+            "homeUrl": "https://answear.com/",
+            "enabled": true
+        },
+        {
+            "domain": "armedangels.com",
+            "homeUrl": "https://www.armedangels.com/",
+            "enabled": true
+        },
+        {
+            "domain": "asphaltgold.com",
+            "homeUrl": "https://www.asphaltgold.com/",
+            "enabled": true
+        },
+        {
+            "domain": "bonprix.de",
+            "homeUrl": "https://www.bonprix.de/",
+            "enabled": true
+        },
+        {
+            "domain": "breuninger.com",
+            "homeUrl": "https://www.breuninger.com/de",
+            "enabled": true
+        },
+        {
+            "domain": "colourfulrebel.com",
+            "homeUrl": "https://colourfulrebel.com/",
+            "enabled": true
+        },
+        {
+            "domain": "de.afew-store.com",
+            "homeUrl": "https://de.afew-store.com/",
+            "enabled": true
+        },
+        {
+            "domain": "decathlon.co.uk",
+            "homeUrl": "https://www.decathlon.co.uk/",
+            "enabled": true
+        },
+        {
+            "domain": "depop.com",
+            "homeUrl": "https://www.depop.com/theme/european",
+            "enabled": true
+        },
+        {
+            "domain": "ebay.com",
+            "homeUrl": "https://www.ebay.com/",
+            "enabled": true
+        },
+        {
+            "domain": "ebay.de",
+            "homeUrl": "https://www.ebay.de/",
+            "enabled": true
+        },
+        {
+            "domain": "ebay.nl",
+            "homeUrl": "https://www.ebay.nl/",
+            "enabled": true
+        },
+        {
+            "domain": "es.wallapop.com",
+            "homeUrl": "https://es.wallapop.com/",
+            "enabled": true
+        },
+        {
+            "domain": "etsy.com",
+            "homeUrl": "https://www.etsy.com/nl",
+            "enabled": true
+        },
+        {
+            "domain": "filippa-k.com",
+            "homeUrl": "https://www.filippa-k.com/nl/en",
+            "enabled": true
+        },
+        {
+            "domain": "hunkemoller.nl",
+            "homeUrl": "https://www.hunkemoller.nl/",
+            "enabled": true
+        },
+        {
+            "domain": "kleinanzeigen.de",
+            "homeUrl": "https://www.kleinanzeigen.de/",
+            "enabled": true
+        },
+        {
+            "domain": "klekt.com",
+            "homeUrl": "https://www.klekt.com/",
+            "enabled": true
+        },
+        {
+            "domain": "marktplaats.nl",
+            "homeUrl": "https://www.marktplaats.nl/",
+            "enabled": true
+        },
+        {
+            "domain": "miinto.nl",
+            "homeUrl": "https://www.miinto.nl/",
+            "enabled": true
+        },
+        {
+            "domain": "mytheresa.com",
+            "homeUrl": "https://www.mytheresa.com/",
+            "enabled": false
+        },
+        {
+            "domain": "nudiejeans.com",
+            "homeUrl": "https://www.nudiejeans.com/en-NL",
+            "enabled": true
+        },
+        {
+            "domain": "otto.de",
+            "homeUrl": "https://www.otto.de/",
+            "enabled": true
+        },
+        {
+            "domain": "overkillshop.com",
+            "homeUrl": "https://www.overkillshop.com/",
+            "enabled": true
+        },
+        {
+            "domain": "pangaia.com",
+            "homeUrl": "https://pangaia.com/",
+            "enabled": true
+        },
+        {
+            "domain": "scotchandsoda.com",
+            "homeUrl": "https://www.scotchandsoda.com/",
+            "enabled": true
+        },
+        {
+            "domain": "selected.com",
+            "homeUrl": "https://www.selected.com/",
+            "enabled": true
+        },
+        {
+            "domain": "sellpy.nl",
+            "homeUrl": "https://www.sellpy.nl/",
+            "enabled": true
+        },
+        {
+            "domain": "sneakersnstuff.com",
+            "homeUrl": "https://www.sneakersnstuff.com/",
+            "enabled": true
+        },
+        {
+            "domain": "sportscheck.com",
+            "homeUrl": "https://www.sportscheck.com/",
+            "enabled": true
+        },
+        {
+            "domain": "stockx.com",
+            "homeUrl": "https://stockx.com/",
+            "enabled": true
+        },
+        {
+            "domain": "subito.it",
+            "homeUrl": "https://www.subito.it/",
+            "enabled": true
+        },
+        {
+            "domain": "suitsupply.com",
+            "homeUrl": "https://suitsupply.com/en-nl",
+            "enabled": true
+        },
+        {
+            "domain": "titus.de",
+            "homeUrl": "https://www.titus.de/",
+            "enabled": true
+        },
+        {
+            "domain": "veja-store.com",
+            "homeUrl": "https://www.veja-store.com/en_nl",
+            "enabled": true
+        },
+        {
+            "domain": "vestiairecollective.com",
+            "homeUrl": "https://www.vestiairecollective.com/",
+            "enabled": true
+        },
+        {
+            "domain": "vinted.nl",
+            "homeUrl": "https://www.vinted.nl/",
+            "enabled": true
+        },
+        {
+            "domain": "zalando.nl",
+            "homeUrl": "https://www.zalando.nl/",
+            "enabled": true
+        }
+    ]
+}

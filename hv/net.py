@@ -81,6 +81,11 @@ class Http:
         r = self.session(domain_of(url)).get(url, **kw)
         return r.status_code, r.text
 
+    def get_bytes(self, url, **kw) -> tuple[int, bytes]:
+        """Raw body - sitemaps are often .xml.gz served without Content-Encoding."""
+        r = self.session(domain_of(url)).get(url, **kw)
+        return r.status_code, r.content
+
 
 # Chrome's caches inside a site's profile (23 Nov 2026: 12 sites x 5 runs a day grew data/profiles to 2.6 GB and
 # filled the server's 20 GB disk). Cookies, local storage and the logged-in state - what makes one consistent

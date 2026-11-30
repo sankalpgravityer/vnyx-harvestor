@@ -72,6 +72,13 @@ def stock_cfg(cfg: dict) -> dict:
     s["api_key"] = (s.get("api_key") or "").strip()
     s["auto_push"] = bool(s.get("auto_push", True))
     s["batch"] = max(1, min(500, int(s.get("batch") or 200)))
+    # Stock creates a brand its Brand Master lacks instead of refusing the row (opt-in; the brand is then
+    # created for review). Off: such rows come back BRAND_NOT_FOUND.
+    s["create_missing_brands"] = bool(s.get("create_missing_brands", False))
+    # Fleet rows under the Stock source's exact key ("site:miinto.nl"): needs Stock with exact-key bulk upload
+    # (stock-vnyx-api branch feat/harvester-fleet-sources). Off (default, 1 Dec 2026): each site's usual
+    # harvester source ("miinto"), which the deployed Stock already accepts - no Stock change needed.
+    s["exact_source_keys"] = bool(s.get("exact_source_keys", False))
     return s
 
 
@@ -229,7 +236,7 @@ def market_of(url: str, currency: str | None) -> str:
 
 
 def is_resale(site: str, rec: dict) -> bool:
-    if site in RESALE_SITES:
+    if site in RESALE_SITES or rec.get("stock_resale") is True:     # fleet: Stock lists the site as a marketplace
         return True
     if site == "ebay":                    # eBay sells both; the item's condition decides
         return bool(USED_WORDS.search(str(rec.get("condition") or "")))
@@ -331,7 +338,9 @@ def to_row(rec: dict, job: dict | None = None,
     material = _text(rec.get("material"), 60)
     row = {
         "brand": brand, "title": title,
-        "externalId": _text(f"{site}:{item_id}" if item_id else url.split("#")[0], 200),
+        # Fleet rows are keyed by URL, as Stock's auto scrapers key theirs: the same page from either writer
+        # updates one product in that source instead of making two.
+        "externalId": _text(url.split("#")[0] if rec.get("stock_source") or not item_id else f"{site}:{item_id}", 200),
         "url": url[:2000], "market": market,
         "category": category_of(rec, job), "gender": gender_of(rec, job),
         "color": _text(rec.get("color"), 60), "materials": [material] if material else None,
@@ -365,12 +374,14 @@ def stock_source(site: str) -> dict:
     return {"key": key[:60], "name": (SITE_NAMES.get(key) or site.strip().title() or "Harvester")[:120]}
 
 
-def post_bulk(scfg: dict, site: str, rows: list[dict], dry_run: bool, session=None) -> dict:
+def post_bulk(scfg: dict, site: str, rows: list[dict], dry_run: bool, session=None, source: dict | None = None) -> dict:
     """POST /products/bulk for one site's rows. Retries a network error / 5xx three times; a 4xx is final.
     -> {"ok": True, "data": {...}} or {"ok": False, "error": "..."}."""
     http = session or requests
     body = {"products": rows, "dryRun": dry_run,
-            "source": stock_source(site)}
+            "source": source or stock_source(site)}
+    if scfg.get("create_missing_brands"):
+        body["createMissingBrands"] = True
     last = ""
     for attempt in range(4):
         try:
@@ -428,6 +439,7 @@ def push(db, cfg: dict, *, dry_run: bool = False, retry_failed: bool = False, da
     jobs = {j.get("name"): j for j in cfg.get("jobs", [])}
     brands = brand_loader(scfg) if brand_loader else load_brands(scfg)
     by_site: dict[str, list[tuple[dict, dict]]] = {}
+    sources: dict[str, dict] = {}
     for p in to_push(db, retry_failed, day):
         report["products"] += 1
         rec = json.loads(p["data"])
@@ -441,12 +453,19 @@ def push(db, cfg: dict, *, dry_run: bool = False, retry_failed: bool = False, da
             if not dry_run:
                 record(db, p["url"], site, p["scraped_at"], "failed", code="NOT_SENT", error=why)
             continue
-        by_site.setdefault(site, []).append((p, row))
+        # A fleet product goes to the Stock source it was harvested for ("site:miinto.nl", "vinted").
+        src = rec.get("stock_source") if isinstance(rec.get("stock_source"), dict) else None
+        group = f"{site}|{src['key']}" if src and src.get("key") and scfg["exact_source_keys"] else site
+        if src and src.get("key") and scfg["exact_source_keys"]:
+            sources[group] = {"key": str(src["key"])[:60], "name": str(src.get("name") or src["key"])[:120]}
+        by_site.setdefault(group, []).append((p, row))
 
-    for site, items in by_site.items():
+    for group, items in by_site.items():
+        site = group.split("|", 1)[0]
+        extra = {"source": sources[group]} if group in sources else {}
         for i in range(0, len(items), scfg["batch"]):
             chunk = items[i:i + scfg["batch"]]
-            res = poster(scfg, site, [r for _, r in chunk], dry_run)
+            res = poster(scfg, site, [r for _, r in chunk], dry_run, **extra)
             if not res.get("ok"):
                 report["errors"].append(f"{site}: {res.get('error')}")
                 log.warning("stock push: %s batch of %d not sent - %s", site, len(chunk), res.get("error"))

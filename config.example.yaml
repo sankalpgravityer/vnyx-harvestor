@@ -37,11 +37,44 @@ proxies: []                     # shared proxies for every site (sticky per site
                                 # only the sites that block the server a `proxy:` of their own (see jobs)
 #  - http://user:pass@gate.provider.com:7000
 
+fleet:                          # `harvester.py fleet` - every website in Stock's source register (30 Nov 2026)
+  target_per_day: 100000        # products/day across all sites; shared by weight, a blocked or read-through site
+                                # gives its share to the others
+  per_site_max: 6000            # one site's cap per day when its pages are read over HTTP / Shopify JSON
+  per_site_max_browser: 800     # ... when they need Chrome
+  browser_slots: 2              # Chromes open at once across all sites (~500 MB RAM each)
+  spread: true                  # a site's share is spread over the day (~1 page / 15-40 s per site)
+  http_pace: {min_delay: 3, max_delay: 8, long_pause_every: 0}        # never faster than this per site
+  browser_pace: {min_delay: 10, max_delay: 25, long_pause_every: 15}
+  shopify_gap_seconds: 20       # one /products.json request per 20 s across ALL Shopify stores (one edge)
+  # Only complete products count toward the target and go to Stock (1 Dec 2026):
+  require: [title, price, size, images, description]   # price = amount + currency; size "One Size" when the
+                                # product has no size dimension (Shopify: one variant / only colours)
+  min_complete_rate: 0.15       # a site complete on fewer of its pages is set aside until its next probe ...
+  complete_sample: 60           # ... judged after this many pages
+  grow: true                    # find more Shopify stores once a day: sources/seed-shops.txt + brands they sell
+  grow_per_day: 300             # candidate domains checked per day (one request each)
+  refresh_days_shopify: 7       # a Shopify catalogue is read again weekly (prices, sizes in stock)
+  refresh_days: 30              # any other harvested URL is read again (fresh price) after 30 days
+  keep_days: 3                  # product JSON kept locally after it reached Stock (then only its URL)
+  include_disabled: false       # true = also sites Stock has switched off (Source.enabled = false)
+  skip_stock_auto_scrapers: false # true = leave the sites Stock's own auto scrapers run to them
+  skip: []                      # Stock keys or domains never harvested, e.g. [vinted, site:otto.de]
+  only: []                      # harvest only these (testing)
+  sites:                        # per-domain overrides
+    # vinted.nl: {per_day: 3000, proxy: "http://user:pass@residential:7000"}
+    # otto.de: {politeness: {min_delay: 8, max_delay: 20}}
+
 stock:                          # where products go: the Stock API's Product Master (POST /products/bulk)
   url: ${STOCK_API_URL}         # empty = https://api-stock.vnyx.ai
   api_key: ${STOCK_API_KEY}     # one of Stock's PRICING_API_KEYS; without it nothing is sent
-  auto_push: true               # push after every run (or by hand: harvester.py push)
+  auto_push: true               # push after every run / every few minutes in the fleet (or: harvester.py push)
+  create_missing_brands: false  # true: Stock creates a brand its Brand Master lacks (for review) instead of
+                                # refusing the row - most shop brands outside fashion resale are not in it yet
   batch: 200                    # rows per call (Stock allows 500)
+  exact_source_keys: false      # false: each site's usual harvester source ("miinto") - works with Stock as
+                                # deployed. true: the register's exact key ("site:miinto.nl") - needs Stock
+                                # branch feat/harvester-fleet-sources deployed
 
 ebay:                           # free keys: https://developer.ebay.com/my/keys
   client_id: ${EBAY_CLIENT_ID}

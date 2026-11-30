@@ -16,7 +16,8 @@ harvester/
 ├── setup_mac.sh            # local test setup on macOS - see MAC_SETUP.md
 ├── config.local.example.yaml  # fast local-test config
 ├── tests/                  # pytest: the Stock push
-├── deploy/                 # harvester.service + harvester.timer (5 runs/day, randomised)
+├── deploy/                 # harvester.service + .timer (5 runs/day) · harvester-fleet.service (all day)
+├── sources/                # snapshots of Stock's source register and auto-scraper sites
 └── hv/
     ├── guard.py            # rate limits, robots.txt, daily caps, circuit breaker  <- IP protection
     ├── net.py              # HTTP tier (curl_cffi) + stealth browser tier (SeleniumBase UC)
@@ -25,8 +26,58 @@ harvester/
     ├── product_scraper.py  # product page extraction (also usable standalone)
     ├── category_scraper.py # search-result discovery (also usable standalone)
     ├── ebay_api.py         # official eBay Browse API client
-    └── stock_push.py       # harvested products -> Stock API Product Master (POST /products/bulk)
+    ├── stock_push.py       # harvested products -> Stock API Product Master (POST /products/bulk)
+    ├── sources.py          # Stock's source register -> sites to harvest
+    ├── sitemap.py          # product URLs from a site's own sitemaps
+    └── fleet.py            # probe, daily target split, per-site threads, Chrome slots, push, prune
 ```
+
+## Fleet: every Stock source, ~100k products/day, no Serper
+
+`harvester.py fleet` harvests every website in Stock's source register (`GET /sources`, else the snapshot
+`sources/stock-sources.json`) all day toward `fleet.target_per_day`. No search engine, no Serper. Each site
+is read the cheapest way it allows:
+
+| strategy | discovery | product pages |
+|---|---|---|
+| `shopify` | `/products.json`, 250 complete products per request | none needed |
+| `sitemap` | the site's own sitemap XML (named in robots.txt) | HTTP + schema.org JSON-LD; Chrome only if HTTP is challenged |
+| `search` | on-site search in Chrome (sites without a product sitemap) | same |
+| `ebay_api` | official eBay Browse API (keys) | none needed |
+
+```bash
+python harvester.py sources            # which Stock sources are harvested, and why the others are not
+python harvester.py probe              # decide each site's strategy (stored; redone weekly or with --force)
+python harvester.py grow               # find more Shopify stores (seed list + brands sold); the fleet does it daily
+python harvester.py status             # per site: strategy, today, share of the target, queue, state
+python harvester.py fleet --hours 0.5 --site miinto.nl   # a short test on one site
+sudo systemctl enable --now harvester-fleet               # all day (deploy/harvester-fleet.service)
+```
+
+- **Complete products only:** a product counts toward the target and goes to Stock only with a name, a price
+  with its currency, its sizes, at least one photo and a description (`fleet.require`). Sizes come from
+  Shopify's variants, schema.org variants/offers, the size picker, or the shop's page data. A product that is not sold by size (bags, caps, jewellery,
+  home, electronics, art ...) and shows no size gets "One Size"; clothing and shoes still need their real
+  sizes. Search sites look for every category (`fleet.search_terms`). A site whose pages are complete less than 15%
+  of the time (after 60 pages) is set aside until its next probe, and its share goes to the others.
+- **More Shopify stores:** `python harvester.py grow` checks the stores in `sources/seed-shops.txt` and the
+  brands the harvested stores sell (`<brand>.com/.co.uk/.de/.nl ...`) for a Shopify product feed, one request
+  each; the fleet does this itself once a day (`grow_per_day`) and starts harvesting what it finds. Shopify
+  stores are the main source: 250 complete products per request, catalogue re-read weekly.
+- **Target:** shared by weight (Shopify 6, sitemap 3, search 1.5; half when the pages need Chrome), capped per
+  site (6,000/day over HTTP, 800 with Chrome). A blocked, read-through or slow site gives its share to the rest.
+- **Pace:** a site's share is spread over the day (~1 page per 15–40 s per site); never faster than
+  `http_pace`/`browser_pace`; all Shopify stores share one pace (Shopify's edge treats them as one host).
+  The Guard's rules still hold: robots.txt, daily cap, 6/24/72 h pause after the first bot check.
+- **Chrome:** only `browser_slots` at once (default 2); a site holds a slot for 40 pages, then hands it on.
+- **Stock:** pushed every 3 min, each site under its usual harvester source (`miinto`, `vinted`), keyed by
+  product URL - works with Stock as deployed. `stock.exact_source_keys: true` sends the register's exact key
+  (`site:miinto.nl`) instead; that needs stock-vnyx-api branch `feat/harvester-fleet-sources`.
+- **Independent of Stock's auto scrapers:** the fleet harvests every site, including those Stock's own auto
+  scrapers run (`skip_stock_auto_scrapers: true` would leave those to them).
+- **Disk:** a product's JSON is dropped `keep_days` after it reached Stock; its URL stays in `seen` and is not
+  read again for `refresh_days`.
+- Do not run the `run` timer and the fleet on the same sites: both would visit them.
 
 ## Test locally on a Mac first
 

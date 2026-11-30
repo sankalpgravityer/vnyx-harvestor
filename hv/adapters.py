@@ -17,6 +17,7 @@ from urllib.parse import urljoin, urlparse
 
 from . import category_scraper as cs
 from . import product_scraper as ps
+from . import sizes as sz
 from .guard import DomainBlocked, domain_of
 from .net import looks_blocked
 
@@ -123,20 +124,20 @@ class Shopify(Base):
         variants = p.get("variants", [])
         prices = [float(v["price"]) for v in variants if v.get("price")]
         compare = [float(v["compare_at_price"]) for v in variants if v.get("compare_at_price")]
-        options = {o.get("name"): o.get("values") for o in p.get("options", [])}
-        size = next((v for k, v in options.items() if re.search(r"size|maat|größe|taille", k or "", re.I)), None)
-        color = next((v for k, v in options.items() if re.search(r"colou?r|kleur|farbe", k or "", re.I)), None)
+        options = {o.get("name"): o.get("values") for o in p.get("options", []) if isinstance(o, dict)}
+        size, size_how = sz.shopify_size(options, variants)
+        color = next((v for k, v in options.items() if re.search(r"colou?r|kleur|farbe|couleur", k or "", re.I)), None)
         return {
             "url": url, "site": ps.site_name(url), "id": p.get("id"), "title": p.get("title"),
             "brand": p.get("vendor"), "category": p.get("product_type"),
             "price": min(prices) if prices else None, "currency": cur,
             "original_price": max(compare) if compare else None,
-            "size": ", ".join(map(str, size)) if size else None,
+            "size": size,
             "color": ", ".join(map(str, color)) if color else None,
             "availability": "InStock" if any(v.get("available") for v in variants) else "OutOfStock",
             "description": strip_html(p.get("body_html")),
             "images": [i.get("src") for i in p.get("images", []) if i.get("src")],
-            "attributes": {"tags": p.get("tags"), "options": options,
+            "attributes": {"tags": p.get("tags"), "options": options, "size_from": size_how or None,
                            "variants": [{"title": v.get("title"), "sku": v.get("sku"), "price": v.get("price"),
                                          "compare_at_price": v.get("compare_at_price"),
                                          "available": v.get("available")} for v in variants],
@@ -177,6 +178,10 @@ class EbayApi(Base):
 
 # ---------------------------------------------------------------------------
 JSONLD_RE = re.compile(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', re.S | re.I)
+ITEMPROP_PRICE = re.compile(r'itemprop=["\']price["\'][^>]*content=["\']([\d.,]+)["\']|'
+                            r'content=["\']([\d.,]+)["\'][^>]*itemprop=["\']price["\']', re.I)
+ITEMPROP_CUR = re.compile(r'itemprop=["\']priceCurrency["\'][^>]*content=["\']([A-Z]{3})["\']|'
+                          r'content=["\']([A-Z]{3})["\'][^>]*itemprop=["\']priceCurrency["\']', re.I)
 META_RE = re.compile(r'<meta[^>]+(?:property|name)=["\']([^"\']+)["\'][^>]+content=["\']([^"\']*)["\']', re.I)
 
 
@@ -271,7 +276,10 @@ class Generic(Base):
         for k, v in META_RE.findall(page):
             meta.setdefault(k.lower(), _html.unescape(v))
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S | re.I)
-        main = ps.pick_main_product(prods, url, strip_html(h1.group(1)) if h1 else meta.get("og:title", ""))
+        heading = strip_html(h1.group(1)) if h1 else meta.get("og:title", "")
+        if len(prods) >= 4 and not ps.page_is_about(prods, url, heading or ""):
+            return None          # a search / category page listing several products (Mercari /shop/, Breuninger)
+        main = ps.pick_main_product(prods, url, heading)
         r = ps.jsonld_to_record(main)
         imgs = r.get("images") or []
         # Variants of THIS product only (ProductGroup). The other products a page describes are its
@@ -283,11 +291,29 @@ class Generic(Base):
             imgs.append(meta["og:image"])
         price, cur = r.get("price"), r.get("currency")
         if price is None:
+            # a ProductGroup carries no offer of its own: its variants do (Ganni, Salomon, Dilling)
+            for p in [v for v in ps.as_list(main.get("hasVariant")) if isinstance(v, dict)] + \
+                     [p for p in prods if p is not main and ps.same_product(main, p)]:
+                vr = ps.jsonld_to_record(p)
+                if vr.get("price") not in (None, ""):
+                    price, cur = vr["price"], cur or vr.get("currency")
+                    break
+        if price is None:
             price = meta.get("product:price:amount") or meta.get("og:price:amount")
             cur = cur or meta.get("product:price:currency") or meta.get("og:price:currency")
+        if price is None:
+            m = ITEMPROP_PRICE.search(page)
+            if m:
+                price = m.group(1) or m.group(2)
+                mc = ITEMPROP_CUR.search(page)
+                cur = cur or (mc.group(1) or mc.group(2) if mc else None)
+        sizes = ([x.strip() for x in str(r["size"]).split(",") if x.strip()] if r.get("size") else
+                 sz.from_jsonld(prods, main) or sz.from_html(page))
         p_num, p_cur = ps.parse_price(price) if not isinstance(price, (int, float)) else (float(price), None)
         r.update({"url": url, "site": ps.site_name(url), "price": p_num, "currency": cur or p_cur,
                   "images": ps.dedupe_images([urljoin(url, i) for i in imgs if isinstance(i, str)]),
+                  "size": ", ".join(sizes) if sizes else None,
+                  "attributes": {"variants": [{"title": x} for x in sizes]} if len(sizes) > 1 else {},
                   "breadcrumbs": crumbs, "description": strip_html(r.get("description")) or meta.get("og:description"),
                   "id": r.get("sku") or ps.slugify(urlparse(url).path.rstrip("/").split("/")[-1])})
         return r

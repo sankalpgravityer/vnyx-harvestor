@@ -14,6 +14,11 @@ Product harvester - headless, scheduled, polite multi-site product scraper for a
   python harvester.py rescrape --job sellpy-jassen   # read already-harvested products again (next run),
                                        # then the push updates their Stock rows (default: every browser job)
 
+Fleet - every website in Stock's source register, toward fleet.target_per_day (default 100k), no Serper:
+  python harvester.py sources [--save] # Stock's sources -> sites to harvest (and why the others are not)
+  python harvester.py probe [--force] [--browser] [--site miinto.nl]   # how to read each site
+  python harvester.py fleet [--hours N] [--site vinted]                # run all day (systemd: harvester-fleet)
+
 Configuration: config.yaml (see config.example.yaml).
 """
 from __future__ import annotations
@@ -37,7 +42,9 @@ from logging.handlers import RotatingFileHandler
 
 import yaml
 
+from hv import fleet
 from hv import product_scraper as ps
+from hv import sources as hv_sources
 from hv import stock_push
 from hv.adapters import Generic, Shopify, make_adapter
 from hv.db import DB, today
@@ -398,6 +405,92 @@ def cmd_cleanup(ctx, a):
     log.info("cleanup: %.0f MB of browser cache deleted from %s", total / 1e6, d)
 
 
+def cmd_sources(ctx, a):
+    items, origin = hv_sources.load(ctx.cfg)
+    f = fleet.fleet_cfg(ctx.cfg)
+    skip = list(f["skip"])
+    if f["skip_stock_auto_scrapers"]:
+        auto, where = hv_sources.auto_scraper_domains(ctx.cfg)
+        skip += sorted(auto)
+        print(f"\nStock's auto scrapers run {len(auto)} sites ({where}) - left to them")
+    sites, skipped = hv_sources.sites(items, a.include_disabled or f["include_disabled"], a.site, skip)
+    print(f"\nStock sources from the {origin}: {len(items)} rows -> {len(sites)} sites to harvest\n")
+    for s in sites:
+        print(f"  {s['key'][:34]:34} {s['home'][:44]:44} {s['kind'][:14]:14} gate {s['gate']}")
+    print(f"\nNot harvested ({len(skipped)}):")
+    for s, why in skipped:
+        print(f"  {str(s.get('key'))[:34]:34} {why}")
+    if a.save and origin == "api":
+        print(f"\nsnapshot written: {hv_sources.save_snapshot(items)}")
+    elif a.save:
+        print("\n--save needs the Stock API (GET /sources with the API key); the snapshot was not changed")
+    print()
+
+
+def cmd_grow(ctx, a):
+    """Check new candidate stores (seed list + brands sold) for a Shopify product feed; found ones are probed."""
+    from hv import grow as G
+    sites = fleet.resolve_sites(ctx, a.include_disabled or None, None)
+    reg = fleet.register_domains(sites)
+    f = fleet.fleet_cfg(ctx.cfg)
+    r = G.grow(ctx, reg, a.max or int(f["grow_per_day"]), max(2.0, float(f["shopify_gap_seconds"]) / 4),
+               gate=fleet.PLATFORMS)
+    found = [s for s in fleet.found_stores(ctx, sites) if s["domain"] in set(r["found"])]
+    if found:
+        fleet.apply_site_settings(ctx.cfg, found, fleet.load_rows(ctx.db))
+        fleet.probe(ctx, found)
+    tot = {row[0]: row[1] for row in ctx.db.x("SELECT status, COUNT(*) FROM found_sites GROUP BY status")}
+    print(f"\ngrow: checked {r['checked']} candidate(s), {len(r['found'])} new Shopify store(s): "
+          f"{', '.join(r['found'][:30]) or '-'}")
+    print(f"found_sites so far: {json.dumps(tot)}\n")
+
+
+def _site_filter(a):
+    return a.site or None
+
+
+def cmd_probe(ctx, a):
+    sites = fleet.resolve_sites(ctx, a.include_disabled or None, _site_filter(a))
+    fleet.apply_site_settings(ctx.cfg, sites, fleet.load_rows(ctx.db))
+    fleet.probe(ctx, sites, use_browser=a.browser, force=a.force)
+    _print_fleet(ctx, {s["domain"] for s in sites})
+
+
+def cmd_fleet(ctx, a):
+    lock = open(os.path.join(ctx.cfg["storage"]["dir"], ".fleet.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log.info("another fleet is still running - exiting")
+        return
+    if a.max:
+        ctx.cfg.setdefault("fleet", {})["target_per_day"] = a.max
+    fleet.run(ctx, hours=a.hours, only=_site_filter(a), include_disabled=a.include_disabled or None,
+              use_browser_probe=a.browser)
+
+
+def _print_fleet(ctx, domains=None):
+    rows = [r for r in fleet.status_rows(ctx.db) if not domains or r["domain"] in domains]
+    if not rows:
+        return
+    by: dict = {}
+    for r in rows:
+        k = f"{r.get('strategy') or '-'}/{r.get('tier') or '-'}"
+        by[k] = by.get(k, 0) + 1
+    print(f"\nFleet sites ({len(rows)}): {json.dumps(by)}")
+    print(f"  {'domain':28} {'strategy':8} {'tier':7} {'today':>6} {'share':>6} {'queued':>6} {'complete':>9} "
+          f"{'state':10} note")
+    for r in sorted(rows, key=lambda r: (-(r['today'] or 0), r['domain'])):
+        share = r.get("quota") if r.get("quota_day") == today() else None
+        state = "set aside" if r.get("incomplete_at") else r.get("state") if r.get("state_day") == today() else ""
+        chk = int(r.get("checked") or 0)
+        comp = f"{100 * int(r.get('complete') or 0) / chk:.0f}% /{chk}" if chk else "-"
+        print(f"  {r['domain'][:28]:28} {(r.get('strategy') or '-')[:8]:8} {(r.get('tier') or '-')[:7]:7} "
+              f"{r['today']:>6} {share if share is not None else '-':>6} {r['queued']:>6} {comp:>9} "
+              f"{(state or '')[:10]:10} {(r.get('note') or '')[:90]}")
+    print()
+
+
 def cmd_status(ctx, a):
     print(f"\nToday ({today()}): {ctx.db.count_today()} / {ctx.cfg.get('daily_total_limit', 200)} products\n")
     for j in ctx.cfg.get("jobs", []):
@@ -412,6 +505,7 @@ def cmd_status(ctx, a):
     print(f"\nStock API: created {sp.get('created', 0)}, updated {sp.get('updated', 0)}, "
           f"refused {sp.get('failed', 0)}, not sent yet {sp.get('not_sent_yet', 0)}"
           f"{'' if stock_push.stock_cfg(ctx.cfg)['api_key'] else '  (STOCK_API_KEY not set)'}")
+    _print_fleet(ctx)
     ev = ctx.db.x("SELECT * FROM events ORDER BY ts DESC LIMIT 10").fetchall()
     if ev:
         print("\nRecent block events:")
@@ -422,22 +516,31 @@ def cmd_status(ctx, a):
 
 def main():
     ap = argparse.ArgumentParser(description="Polite headless multi-site product harvester")
-    ap.add_argument("command", choices=["run", "check", "export", "status", "push", "rescrape", "cleanup"])
+    ap.add_argument("command", choices=["run", "check", "export", "status", "push", "rescrape", "cleanup",
+                                        "sources", "probe", "fleet", "grow"])
     ap.add_argument("--config", "-c", default=os.path.join(ROOT, "config.yaml"))
     ap.add_argument("--job", help="only this job")
-    ap.add_argument("--max", type=int, help="at most N products per job in this run")
+    ap.add_argument("--max", type=int, help="run: at most N products per job; fleet: daily target; "
+                                            "grow: candidates to check")
     ap.add_argument("--parallel", type=int, help="run: sites at the same time (default: parallel_sites, 1)")
     ap.add_argument("--day", help="export: YYYY-MM-DD or 'all' (default today)")
     ap.add_argument("--browser", action="store_true", help="check: also test the stealth browser per site")
     ap.add_argument("--dry-run", action="store_true", help="push: Stock validates and matches, writes nothing")
     ap.add_argument("--retry-failed", action="store_true", help="push: also resend rows Stock refused before")
+    ap.add_argument("--site", action="append", help="sources/probe/fleet: only this Stock key or domain (repeatable)")
+    ap.add_argument("--hours", type=float, help="fleet: stop after N hours (default: run until stopped)")
+    ap.add_argument("--force", action="store_true", help="probe: probe again even if probed recently")
+    ap.add_argument("--save", action="store_true", help="sources: write the Stock API's list to the snapshot")
+    ap.add_argument("--include-disabled", action="store_true",
+                    help="sources/probe/fleet: also sites Stock has switched off (Source.enabled = false)")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     cfg = load_config(a.config)
     setup_logging(cfg, a.verbose)
     ctx = Ctx(cfg)
     {"run": cmd_run, "check": cmd_check, "export": cmd_export, "status": cmd_status,
-     "push": cmd_push, "rescrape": cmd_rescrape, "cleanup": cmd_cleanup}[a.command](ctx, a)
+     "push": cmd_push, "rescrape": cmd_rescrape, "cleanup": cmd_cleanup, "sources": cmd_sources,
+     "probe": cmd_probe, "fleet": cmd_fleet, "grow": cmd_grow}[a.command](ctx, a)
 
 
 if __name__ == "__main__":
