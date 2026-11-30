@@ -24,6 +24,7 @@ import sys
 import threading
 import time
 
+from curl_cffi import CurlHttpVersion
 from curl_cffi import requests as creq
 
 from . import product_scraper as ps
@@ -77,13 +78,31 @@ class Http:
             self.sessions[domain] = s
         return self.sessions[domain]
 
+    # curl (16) "Error in the HTTP2 framing layer" / (92) "HTTP/2 stream reset": the site's HTTP/2 front end refuses
+    # the request; the same request over HTTP/1.1 works (salomon, filippa-k, ellis-brigham, sportscheck - 1 Dec 2026)
+    H2_ERROR = re.compile(r"curl: \((?:16|92)\)|HTTP2 framing|HTTP/2 stream", re.I)
+    h1_domains: set = set()
+
+    def _send(self, url, **kw):
+        dom = domain_of(url)
+        if dom in self.h1_domains:
+            kw.setdefault("http_version", CurlHttpVersion.V1_1)
+            return self.session(dom).get(url, **kw)
+        try:
+            return self.session(dom).get(url, **kw)
+        except Exception as e:  # noqa: BLE001
+            if not self.H2_ERROR.search(str(e)):
+                raise
+            self.h1_domains.add(dom)                     # remembered for this run: every later request is HTTP/1.1
+            return self.session(dom).get(url, **{**kw, "http_version": CurlHttpVersion.V1_1})
+
     def get(self, url, **kw) -> tuple[int, str]:
-        r = self.session(domain_of(url)).get(url, **kw)
+        r = self._send(url, **kw)
         return r.status_code, r.text
 
     def get_bytes(self, url, **kw) -> tuple[int, bytes]:
         """Raw body - sitemaps are often .xml.gz served without Content-Encoding."""
-        r = self.session(domain_of(url)).get(url, **kw)
+        r = self._send(url, **kw)
         return r.status_code, r.content
 
 

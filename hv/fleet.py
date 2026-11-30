@@ -663,7 +663,12 @@ def shopify_step(w, site: dict, row: dict, room: int, gap: float = 20, stop=None
                  comp: "Completeness | None" = None, require=None) -> tuple[int, bool]:
     """One /products.json page -> new complete products saved. -> (saved, catalogue read through)."""
     sh = Shopify(w, {"name": job_of(site), "site": site["home"], "category": ""})
+    stopped = lambda: stop is not None and stop.is_set()               # noqa: E731
+    # the gate returns at once when the run stops: without this check every store's thread sent its page in the
+    # same second (30 Nov 2026 server run: ~130 stores, ~30k products in the 2 minutes after --hours was reached)
     PLATFORMS.wait("shopify", gap, stop)
+    if stopped():
+        return 0, False
     if "_cur" not in row:
         try:
             st, txt = sh.http(sh.site + "/")
@@ -675,6 +680,8 @@ def shopify_step(w, site: dict, row: dict, room: int, gap: float = 20, stop=None
         except Exception:  # noqa: BLE001
             row["_cur"] = None
         PLATFORMS.wait("shopify", gap, stop)                     # the page request is a second one
+        if stopped():
+            return 0, False
     page = int(row.get("cursor") or 1)
     st, txt = sh.http(f"{sh.site}/products.json?limit=250&page={page}", expect_json=True)
     prods = (json.loads(txt) or {}).get("products", []) if st == 200 else []
@@ -795,6 +802,8 @@ def site_loop(ctx, site: dict, alloc: Allocator, sem, stop: threading.Event) -> 
             try:
                 if strategy == "shopify":
                     pace.wait(-(-(quota - done) // 250), stop)          # spread the pages, not the products
+                    if stop.is_set():
+                        break
                     n, through = shopify_step(w, site, row, quota - done, float(f["shopify_gap_seconds"]), stop,
                                               comp, require)
                     saved_total += n
@@ -825,6 +834,8 @@ def site_loop(ctx, site: dict, alloc: Allocator, sem, stop: threading.Event) -> 
                     continue
                 q = q[0]
                 pace.wait(quota - done, stop)
+                if stop.is_set():
+                    break
                 if not w.guard.allowed(q["url"]):
                     w.db.x("UPDATE queue SET status='skipped', updated_at=? WHERE url=?", (now(), q["url"]))
                     continue
