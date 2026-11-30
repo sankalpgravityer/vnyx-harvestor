@@ -34,6 +34,20 @@ def strip_html(s):
     return re.sub(r"\n{2,}", "\n", s).strip() or None
 
 
+# A Shopify vendor that is really an item code: Edikted fills `vendor` with the SKU ("S29416_GRAY-MELANGE",
+# "ACC0386_BURGUNDY"), which Stock then created as ~220 brands on 30 Nov 2026.
+CODE_VENDOR = re.compile(r"^[A-Za-z]{0,5}[-_]?\d{3,}(?:[-_][\w-]*)?$|^\d+$")
+
+
+def shop_brand(vendor, handle, url) -> str | None:
+    """The Shopify vendor, unless it is an item code or the product's own handle -> the store's name."""
+    v = str(vendor or "").strip()
+    flat = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower())       # noqa: E731
+    if v and not CODE_VENDOR.match(v) and flat(v) != flat(handle):
+        return v
+    return ps.site_name(url).replace("-", " ").title() or None
+
+
 def words_match(text: str, query: str) -> bool:
     t = text.lower()
     return all(w in t for w in re.findall(r"\w+", query.lower()))
@@ -129,7 +143,7 @@ class Shopify(Base):
         color = next((v for k, v in options.items() if re.search(r"colou?r|kleur|farbe|couleur", k or "", re.I)), None)
         return {
             "url": url, "site": ps.site_name(url), "id": p.get("id"), "title": p.get("title"),
-            "brand": p.get("vendor"), "category": p.get("product_type"),
+            "brand": shop_brand(p.get("vendor"), p.get("handle"), url), "category": p.get("product_type"),
             "price": min(prices) if prices else None, "currency": cur,
             "original_price": max(compare) if compare else None,
             "size": size,

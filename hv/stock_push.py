@@ -27,8 +27,10 @@ Config (config.yaml):
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import logging
+import os
 import re
 import time
 import unicodedata
@@ -428,6 +430,32 @@ def record(db, url, site, scraped_at, status, stock_code=None, code=None, error=
 
 def push(db, cfg: dict, *, dry_run: bool = False, retry_failed: bool = False, day: str | None = None,
          poster=None, brand_loader=None) -> dict:
+    """One push at a time per harvester folder. Two pushes running together (the fleet's pusher and a hand-typed
+    `push`, 30 Nov 2026) sent the same rows to Stock in the same second; neither found the other's new row, so
+    Stock created each product two to four times. A second push now waits for none and sends nothing."""
+    path = os.path.join((cfg.get("storage") or {}).get("dir") or "data", "stock-push.lock")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as fh:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            rep = _empty_report(dry_run)
+            rep["errors"].append("another push is running in this harvester folder - nothing sent")
+            return rep
+        try:
+            return _push(db, cfg, dry_run=dry_run, retry_failed=retry_failed, day=day, poster=poster,
+                         brand_loader=brand_loader)
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def _empty_report(dry_run: bool) -> dict:
+    return {"dry_run": dry_run, "products": 0, "sent": 0, "created": 0, "updated": 0, "would_create": 0,
+            "would_update": 0, "failed": 0, "skipped": 0, "errors": [], "failures": []}
+
+
+def _push(db, cfg: dict, *, dry_run: bool = False, retry_failed: bool = False, day: str | None = None,
+          poster=None, brand_loader=None) -> dict:
     """Send the products to Stock, one call per site per batch. -> report with counts and failures."""
     scfg = stock_cfg(cfg)
     report = {"dry_run": dry_run, "products": 0, "sent": 0, "created": 0, "updated": 0, "would_create": 0,
