@@ -60,7 +60,29 @@ ps.BLOCK_WAIT_FOR_USER = False
 
 
 # ---------------------------------------------------------------------------
+ENV_FILES = ("/etc/harvester.env", os.path.join(ROOT, ".env"))
+
+
+def load_env_files(paths=ENV_FILES) -> None:
+    """KEY=value lines from /etc/harvester.env (and ./.env) into the environment, so a command typed by hand sees
+    the same STOCK_API_KEY as the systemd services (which load the file themselves). A value already set wins."""
+    for p in paths:
+        try:
+            lines = open(p, encoding="utf-8").read().splitlines()
+        except OSError:
+            continue
+        for ln in lines:
+            ln = ln.strip()
+            if not ln or ln.startswith("#") or "=" not in ln:
+                continue
+            k, v = ln.removeprefix("export ").split("=", 1)
+            k, v = k.strip(), v.strip().strip('"').strip("'")
+            if k and v and not os.environ.get(k):
+                os.environ[k] = v
+
+
 def load_config(path):
+    load_env_files()
     raw = open(path, encoding="utf-8").read()
     raw = re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), raw)   # ${ENV_VAR} support
     cfg = yaml.safe_load(raw) or {}

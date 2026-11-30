@@ -5,3 +5,6 @@ downloaded_files/
 __pycache__/
 config.yaml
 config.local.yaml
+
+# secrets
+.env
