@@ -31,6 +31,8 @@ import fcntl
 import json
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor
+import threading
 import re
 import time
 import unicodedata
@@ -74,6 +76,9 @@ def stock_cfg(cfg: dict) -> dict:
     s["api_key"] = (s.get("api_key") or "").strip()
     s["auto_push"] = bool(s.get("auto_push", True))
     s["batch"] = max(1, min(500, int(s.get("batch") or 50)))
+    # Calls in flight together (1 Dec 2026, for the Serper harvest). Each product is still sent once, so two calls
+    # never carry the same row - the 30 Nov duplicates came from the SAME rows sent twice. Default 1 (the fleet).
+    s["parallel"] = max(1, min(4, int(s.get("parallel") or 1)))
     # Stock creates a brand its Brand Master lacks instead of refusing the row (opt-in; the brand is then
     # created for review). Off: such rows come back BRAND_NOT_FOUND.
     s["create_missing_brands"] = bool(s.get("create_missing_brands", False))
@@ -498,16 +503,21 @@ def _push(db, cfg: dict, *, dry_run: bool = False, retry_failed: bool = False, d
             sources[group] = {"key": str(src["key"])[:60], "name": str(src.get("name") or src["key"])[:120]}
         by_site.setdefault(group, []).append((p, row))
 
+    jobs_list = []
     for group, items in by_site.items():
         site = group.split("|", 1)[0]
         extra = {"source": sources[group]} if group in sources else {}
         for i in range(0, len(items), scfg["batch"]):
-            chunk = items[i:i + scfg["batch"]]
-            res = poster(scfg, site, [r for _, r in chunk], dry_run, **extra)
+            jobs_list.append((site, items[i:i + scfg["batch"]], extra))
+    lock = threading.Lock()
+
+    def send(site, chunk, extra):
+        res = poster(scfg, site, [r for _, r in chunk], dry_run, **extra)
+        with lock:
             if not res.get("ok"):
                 report["errors"].append(f"{site}: {res.get('error')}")
                 log.warning("stock push: %s batch of %d not sent - %s", site, len(chunk), res.get("error"))
-                continue
+                return
             report["sent"] += len(chunk)
             for r in (res.get("data") or {}).get("results") or []:
                 idx = r.get("index")
@@ -528,6 +538,14 @@ def _push(db, cfg: dict, *, dry_run: bool = False, retry_failed: bool = False, d
                        error=r.get("error") if status == "failed" else None)
             log.info("stock push: %s %d rows -> %s", site, len(chunk),
                      json.dumps((res.get("data") or {}).get("summary") or {}))
+
+    if scfg["parallel"] == 1:
+        for j in jobs_list:
+            send(*j)
+    else:
+        with ThreadPoolExecutor(max_workers=scfg["parallel"]) as pool:
+            for f in [pool.submit(send, *j) for j in jobs_list]:
+                f.result()
     return report
 
 

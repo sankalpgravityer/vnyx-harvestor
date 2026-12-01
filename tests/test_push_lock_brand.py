@@ -61,3 +61,23 @@ def test_connect_errors_and_503_are_retried(monkeypatch):
         s, calls = _session([o, 200])
         r = stock_push.post_bulk(scfg, "site", [{}], False, session=s)
         assert r["ok"] and len(calls) == 2
+
+
+def test_parallel_push_sends_each_row_once(tmp_path):
+    import threading as th
+    db = __import__("serper_harvest").open_db(str(tmp_path))
+    for n in range(7):
+        db.save_product({"url": f"https://a.example/products/{n}", "title": f"Tee {n}", "brand": "Acme",
+                         "price": 10, "currency": "EUR", "sizes": ["M"], "images": ["https://a.example/i.jpg"],
+                         "description": "d"}, "harvester-serper", "shopify")
+    sent, lk = [], th.Lock()
+
+    def poster(scfg, site, rows, dry_run, **kw):
+        with lk:
+            sent.extend(r.get("externalId") or r.get("sourceUrl") or r.get("url") or id(r) for r in rows)
+        return {"ok": True, "data": {"results": [{"index": i, "status": "created"} for i in range(len(rows))]}}
+
+    cfg = {"storage": {"dir": str(tmp_path)}, "stock": {"api_key": "k", "batch": 2, "parallel": 3}, "jobs": []}
+    r = stock_push.push(db, cfg, poster=poster, brand_loader=lambda s: None)
+    assert r["sent"] == r["created"] == len(sent) == 7 == len(set(map(str, sent)))
+    assert stock_push.push(db, cfg, poster=poster, brand_loader=lambda s: None)["sent"] == 0   # nothing twice

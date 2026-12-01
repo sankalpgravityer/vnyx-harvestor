@@ -448,6 +448,8 @@ def pusher(dir_, cfg, stop, every=180):
 def load_cfg(a) -> dict:
     cfg = harvester.load_config(a.config)                    # also loads /etc/harvester.env (SERPER_API_KEY too)
     cfg = {**cfg, "storage": {**cfg.get("storage", {}), "dir": os.path.abspath(a.dir)}}
+    if getattr(a, "push_parallel", 0):                     # this script only; the fleet keeps its own setting
+        cfg["stock"] = {**(cfg.get("stock") or {}), "parallel": a.push_parallel}
     return cfg
 
 
@@ -548,6 +550,8 @@ def main():
     ap.add_argument("--pages", type=int, default=2, help="result pages per search (1 credit each)")
     ap.add_argument("--gap", type=float, default=6.0, help="seconds between two Shopify requests from this script (Shopify limits per IP)")
     ap.add_argument("--max-pages", type=int, default=8, help="pages of 250 per store per visit")
+    ap.add_argument("--push-parallel", type=int, default=2,
+                    help="Stock calls in flight together (1-4); each product is still sent once")
     ap.add_argument("--max-waiting", type=int, default=50_000,
                     help="pause reading while this many products wait for Stock (~4 KB each on disk; 0 = no limit)")
     ap.add_argument("--hours", type=float, default=0, help="stop after this many hours (0 = when done)")
