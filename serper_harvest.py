@@ -389,11 +389,31 @@ def push_once(db, cfg) -> dict | None:
         log.warning("push: STOCK_API_KEY not set - products stay in %s", cfg["storage"]["dir"])
         return None
     r = stock_push.push(db, cfg)
+    if r["products"] and not r["errors"][:1] == ["another push is running in this harvester folder - nothing sent"]:
+        prune_pushed(db)
     if r["products"] or r["errors"]:
         log.info("stock push: %d products - created %d, updated %d, refused %d, not sendable %d%s",
                  r["products"], r["created"], r["updated"], r["failed"], r["skipped"],
                  f" - {'; '.join(r['errors'])[:200]}" if r["errors"] else "")
     return r
+
+
+def prune_pushed(db) -> int:
+    """Products Stock has answered for (created, updated or refused) -> only their URL is kept, in `seen`, so a
+    product is never saved twice. Without this the local file grows ~4 KB per product (1.3M products ~ 5-6 GB);
+    with it, it holds only what is waiting for Stock. SQLite reuses the freed space."""
+    stock_push.ensure_table(db)
+    urls = [r[0] for r in db.x("SELECT p.url FROM products p JOIN stock_push s ON s.url = p.url "
+                               "WHERE s.scraped_at >= p.scraped_at")]
+    for i in range(0, len(urls), 500):
+        part = urls[i:i + 500]
+        marks = ",".join("?" * len(part))
+        with db.lock:
+            db.c.execute(f"INSERT OR IGNORE INTO seen(url, day, job) SELECT url, day, job FROM products "
+                         f"WHERE url IN ({marks})", part)
+            db.c.execute(f"DELETE FROM products WHERE url IN ({marks})", part)
+            db.c.commit()
+    return len(urls)
 
 
 def pusher(dir_, cfg, stop, every=180):
@@ -475,7 +495,8 @@ def report(db):
     agg = db.x("SELECT COALESCE(SUM(seen),0), COALESCE(SUM(complete),0), COUNT(*) FROM stores "
                "WHERE pages>0").fetchone()
     done = db.x("SELECT COUNT(*), COALESCE(SUM(saved),0) FROM stores WHERE status='done'").fetchone()
-    saved = db.x("SELECT COUNT(*) FROM products").fetchone()[0]
+    waiting = db.x("SELECT COUNT(*) FROM products").fetchone()[0]
+    saved = waiting + db.x("SELECT COUNT(*) FROM seen WHERE job=?", (JOB,)).fetchone()[0]
     pushed = {r[0]: r[1] for r in db.x("SELECT status, COUNT(*) FROM stock_push GROUP BY status")} \
         if db.x("SELECT 1 FROM sqlite_master WHERE name='stock_push'").fetchone() else {}
     stores = st.get("shopify", 0) + st.get("done", 0)
@@ -486,7 +507,8 @@ def report(db):
     print(f"products read / complete   {agg[0]:,} / {agg[1]:,}   ({100 * agg[1] / max(1, agg[0]):.0f}% complete)")
     if done[0]:
         print(f"stores read to the end     {done[0]:,}   avg {done[1] / done[0]:,.0f} complete products each")
-    print(f"complete products stored   {saved:,}   ({saved / max(1, used):.1f} per credit so far)")
+    print(f"complete products saved    {saved:,}   ({saved / max(1, used):.1f} per credit so far; "
+          f"{waiting:,} waiting for Stock)")
     if pushed:
         print(f"sent to Stock              {json.dumps(pushed)}")
     print()

@@ -50,3 +50,16 @@ def test_skips_marketplaces_and_fleet_domains(tmp_path, monkeypatch):
 
 def test_job_tag():
     assert S.JOB == "harvester-serper"
+
+
+def test_prune_keeps_only_urls_of_pushed(tmp_path):
+    from hv import stock_push
+    db = S.open_db(str(tmp_path))
+    for u in ("https://a.example/products/1", "https://a.example/products/2"):
+        db.save_product({"url": u, "title": "T", "images": []}, S.JOB, "shopify")
+    stock_push.ensure_table(db)
+    p1 = dict(db.x("SELECT * FROM products WHERE url=?", ("https://a.example/products/1",)).fetchone())
+    stock_push.record(db, p1["url"], "a", p1["scraped_at"], "created")
+    assert S.prune_pushed(db) == 1
+    assert db.x("SELECT COUNT(*) FROM products").fetchone()[0] == 1          # product 2 still waits for Stock
+    assert db.known("https://a.example/products/1")                         # never saved twice
