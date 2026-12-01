@@ -23,7 +23,7 @@ Config (config.yaml):
     url: ${STOCK_API_URL}          # default https://api-stock.vnyx.ai
     api_key: ${STOCK_API_KEY}      # one of Stock's PRICING_API_KEYS
     auto_push: true                # push at the end of every run
-    batch: 200                     # rows per call (Stock allows 500)
+    batch: 50                      # rows per call (Stock allows 500; small calls finish before any timeout)
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def stock_cfg(cfg: dict) -> dict:
     s["url"] = (s.get("url") or DEFAULT_URL).rstrip("/")
     s["api_key"] = (s.get("api_key") or "").strip()
     s["auto_push"] = bool(s.get("auto_push", True))
-    s["batch"] = max(1, min(500, int(s.get("batch") or 200)))
+    s["batch"] = max(1, min(500, int(s.get("batch") or 50)))
     # Stock creates a brand its Brand Master lacks instead of refusing the row (opt-in; the brand is then
     # created for review). Off: such rows come back BRAND_NOT_FOUND.
     s["create_missing_brands"] = bool(s.get("create_missing_brands", False))
@@ -377,8 +377,12 @@ def stock_source(site: str) -> dict:
 
 
 def post_bulk(scfg: dict, site: str, rows: list[dict], dry_run: bool, session=None, source: dict | None = None) -> dict:
-    """POST /products/bulk for one site's rows. Retries a network error / 5xx three times; a 4xx is final.
-    -> {"ok": True, "data": {...}} or {"ok": False, "error": "..."}."""
+    """POST /products/bulk for one site's rows. -> {"ok": True, "data": {...}} or {"ok": False, "error": "..."}.
+
+    A 4xx is final. A connection that never reached Stock, or a 500/503, is retried. A read timeout or a gateway
+    502/504 is NOT resent here: Stock may still be saving that batch, and a second copy running beside it creates
+    each product twice (1 Dec 2026: 1,197 duplicates, pairs created 3 ms apart). Those rows stay unrecorded, so the
+    next push sends them again minutes later, when Stock matches them by URL and updates instead."""
     http = session or requests
     body = {"products": rows, "dryRun": dry_run,
             "source": source or stock_source(site)}
@@ -396,10 +400,16 @@ def post_bulk(scfg: dict, site: str, rows: list[dict], dry_run: bool, session=No
             if r.status_code < 400:
                 return {"ok": True, "data": js.get("data", js)}
             last = f"HTTP {r.status_code}: {js.get('message') or r.text[:300]}"
-            if r.status_code < 500:
+            if r.status_code < 500 or r.status_code in (502, 504):
                 return {"ok": False, "error": last}
-        except requests.RequestException as e:
+        except (requests.ConnectTimeout, requests.exceptions.SSLError) as e:
+            last = f"{type(e).__name__}: {e}"                    # never reached Stock - safe to send again
+        except requests.ConnectionError as e:
+            if "Read timed out" in str(e) or "RemoteDisconnected" in str(e) or "Connection aborted" in str(e):
+                return {"ok": False, "error": f"{type(e).__name__}: {e} (not resent now - Stock may still be saving)"}
             last = f"{type(e).__name__}: {e}"
+        except requests.RequestException as e:                    # ReadTimeout and the rest: may have arrived
+            return {"ok": False, "error": f"{type(e).__name__}: {e} (not resent now - Stock may still be saving)"}
         time.sleep(5 * (attempt + 1))
     return {"ok": False, "error": last}
 

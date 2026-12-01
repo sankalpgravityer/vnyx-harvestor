@@ -71,7 +71,7 @@ stock:                          # where products go: the Stock API's Product Mas
   auto_push: true               # push after every run / every few minutes in the fleet (or: harvester.py push)
   create_missing_brands: false  # true: Stock creates a brand its Brand Master lacks (for review) instead of
                                 # refusing the row - most shop brands outside fashion resale are not in it yet
-  batch: 200                    # rows per call (Stock allows 500)
+  batch: 50                     # rows per call (Stock allows 500; small calls finish before any timeout)
   exact_source_keys: false      # false: each site's usual harvester source ("miinto") - works with Stock as
                                 # deployed. true: the register's exact key ("site:miinto.nl") - needs Stock
                                 # branch feat/harvester-fleet-sources deployed
