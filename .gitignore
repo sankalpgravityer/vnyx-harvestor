@@ -8,3 +8,6 @@ config.local.yaml
 
 # secrets
 .env
+
+# serper_harvest.py data (stores, credit ledger, products)
+data-serper*/
