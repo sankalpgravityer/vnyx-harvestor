@@ -416,6 +416,25 @@ def prune_pushed(db) -> int:
     return len(urls)
 
 
+def waiting_for_stock(db) -> int:
+    """Products Stock has not answered for yet (a push in progress answers them batch by batch)."""
+    stock_push.ensure_table(db)
+    return db.x("SELECT COUNT(*) FROM products p WHERE NOT EXISTS (SELECT 1 FROM stock_push s "
+                "WHERE s.url = p.url AND s.scraped_at >= p.scraped_at)").fetchone()[0]
+
+
+def wait_for_stock(db, limit: int, stop, every=60) -> None:
+    """Reading is ~10x faster than Stock saves (1 Dec 2026: ~80k read vs ~8k created an hour), and every waiting
+    product is ~4 KB on a 20 GB disk -> stop reading stores while `limit` products wait; the pusher drains them."""
+    if limit <= 0 or waiting_for_stock(db) < limit:
+        return
+    log.info("%d+ products waiting for Stock - reading paused until Stock catches up", limit)
+    while not stop.is_set() and waiting_for_stock(db) >= limit:
+        stop.wait(every)
+    if not stop.is_set():
+        log.info("reading resumed (%d waiting for Stock)", waiting_for_stock(db))
+
+
 def pusher(dir_, cfg, stop, every=180):
     db = open_db(dir_)
     while not stop.wait(every):
@@ -467,6 +486,8 @@ def cmd_run(a, harvest_only=False):
             todo = [] if a.discover_only else \
                 db.x("SELECT * FROM stores WHERE status='shopify' ORDER BY checked_at LIMIT 20").fetchall()
             for s in todo:
+                if not a.no_push:
+                    wait_for_stock(db, a.max_waiting, stop)
                 if stop.is_set():
                     break
                 n = harvest_store(http, pace, db, dict(s), stop, a.max_pages, fleet_has, a.any_products)
@@ -527,6 +548,8 @@ def main():
     ap.add_argument("--pages", type=int, default=2, help="result pages per search (1 credit each)")
     ap.add_argument("--gap", type=float, default=6.0, help="seconds between two Shopify requests from this script (Shopify limits per IP)")
     ap.add_argument("--max-pages", type=int, default=8, help="pages of 250 per store per visit")
+    ap.add_argument("--max-waiting", type=int, default=50_000,
+                    help="pause reading while this many products wait for Stock (~4 KB each on disk; 0 = no limit)")
     ap.add_argument("--hours", type=float, default=0, help="stop after this many hours (0 = when done)")
     ap.add_argument("--no-push", action="store_true", help="keep products local (pilot)")
     ap.add_argument("--discover-only", action="store_true",
